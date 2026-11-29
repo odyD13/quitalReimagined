@@ -12,7 +12,6 @@ const mongoUsername = process.env.MONGODB_USERNAME;
 const mongoPassword = process.env.MONGODB_PASSWORD;
 const databaseName = process.env.MONGODB_DBNAME;
 const mongoURL = process.env.MONGODB_URI;
-const jwtSecret = process.env.JWT_SECRET;
 
 if (!mongoUsername || !mongoPassword) {
     throw new Error("MONGODB_USERNAME and MONGODB_PASSWORD must be set in src/.env or the process environment");
@@ -24,5 +23,4 @@ export const envars = {
     MONGO_PASSWD: mongoPassword,
     MONGO_DBNAME: databaseName,
     MONGO_URL: mongoURL,
-    JWT_SECRET: jwtSecret
 }

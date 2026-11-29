@@ -1,9 +1,9 @@
 import fastify from "fastify";
 import fastifyCors from "@fastify/cors";
-import { registerDatabase } from "@/lib/database";
-import { registerAuth } from "@/lib/auth";
+import { registerDatabase } from "./lib/database.ts";
+import { registerAuth } from "./lib/auth.ts";
 
-import { AuthRoute } from "@/routes/auth.route";
+import { AuthRoute } from "./routes/auth.route.ts";
 
 export async function buildApp(opts = {}) {
     const app = fastify(opts);

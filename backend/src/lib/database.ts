@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import fastifyMongo from "@fastify/mongodb";
-import { envars } from "../env";
+import { envars } from "../env.ts";
 
 export async function registerDatabase(app: FastifyInstance) {
     await app.register(fastifyMongo, {

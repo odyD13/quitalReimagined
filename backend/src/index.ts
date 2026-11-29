@@ -1,4 +1,4 @@
-import { buildApp } from "./app.ts"
+import { buildApp } from "./app.ts";
 
 const { app } = await buildApp();
 

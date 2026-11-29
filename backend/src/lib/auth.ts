@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import type { FastifyInstance } from "fastify";
-import { databaseInstance } from "./database";
+import { databaseInstance } from "./database.ts";
 
 export function registerAuth(app: FastifyInstance) {
     const db = databaseInstance(app);
