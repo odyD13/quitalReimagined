@@ -1,0 +1,28 @@
+
+
+export async function fetchSession(token: string) {
+
+
+    const response = await fetch("http://10.0.2.2:8080/api/auth/session");
+
+    const session = await response.json();
+
+    return session;
+}
+
+export async function fetchLoginEmail(email: string, password: string) {
+    const credentials = { email, password };
+
+    const response = await fetch("http://10.0.2.2:8080/api/auth/sign-in/email", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Origin': 'http://localhost:8080'
+        },
+        body: JSON.stringify(credentials)
+    });
+
+    const data = await response.json();
+
+    return data;
+}

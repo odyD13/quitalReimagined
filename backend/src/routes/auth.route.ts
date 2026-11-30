@@ -45,4 +45,11 @@ export const AuthRoute: FastifyPluginAsync = async (fastify) => {
             }
         },
     });
+
+    fastify.get("/session", async (request, reply) => {
+        const session = await auth.api.getSession({
+            headers: fromNodeHeaders(request.headers)
+        });
+        return reply.send(session);
+    });
 };

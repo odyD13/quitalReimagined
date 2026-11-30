@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@better-auth/expo": "^1.7.29",
     "@fastify/cors": "^11.4.3",
     "@fastify/mongodb": "^10.0.2",
     "@types/node": "^26.6.10",
