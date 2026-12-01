@@ -1,11 +1,10 @@
 import { SafeAreaView } from "react-native-safe-area-context"
-import { Button, StyleSheet, Text, TextInput } from 'react-native'
+import { Alert, Button, StyleSheet, Text, TextInput } from 'react-native'
 import { Link, router } from "expo-router";
 import { useState } from "react";
 import { fetchLoginEmail } from "../../lib/api";
 import { useUser } from "../../context/UserContext";
 import { IUser } from "../../types";
-import * as SecureStore from 'expo-secure-store';
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -13,17 +12,21 @@ export default function Login() {
   const { setUser } = useUser();
 
   const handleSubmit = async () => {
-    const result = await fetchLoginEmail(email, passwd);
-    const user: IUser = result.user as IUser;
-    if (!user)
-      return console.log("Login failed");
-    
-    setUser(result.user);
-    const token: string = result.token;
-    
-    await SecureStore.setItemAsync("token", token);
+    try {
+      const result = await fetchLoginEmail(email, passwd);
+      if (!result?.user) {
+        Alert.alert("Sign in failed", "The server did not return a user.");
+        return;
+      }
 
-    return router.navigate("/(tabs)");
+      setUser(result.user as IUser);
+      router.navigate("/(tabs)");
+    } catch (error) {
+      Alert.alert(
+        "Sign in failed",
+        error instanceof Error ? error.message : "An unexpected error occurred."
+      );
+    }
   }
 
   return (

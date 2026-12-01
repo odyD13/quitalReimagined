@@ -1,8 +1,4 @@
-
-
-export async function fetchSession(token: string) {
-
-
+export async function fetchSession() {
     const response = await fetch("http://10.0.2.2:8080/api/auth/session");
 
     const session = await response.json();
@@ -25,4 +21,13 @@ export async function fetchLoginEmail(email: string, password: string) {
     const data = await response.json();
 
     return data;
+}
+
+export async function fetchSignOut(token: string) {
+    await fetch("http://10.0.2.2:8080/api/auth/sign-out", {
+        method: "POST",
+        headers: {
+            'Origin': 'http://localhost:8080'
+        },
+    });
 }

@@ -1,19 +1,20 @@
 import React, { createContext, useContext, useState } from "react";
-import { fetchSession } from "../lib/api";
+import { fetchSession, fetchSignOut } from "../lib/api";
 import { IUser } from "../types";
-import { getItemAsync } from "expo-secure-store";
-
+import { getItemAsync, deleteItemAsync } from "expo-secure-store";
 
 interface IUserContext {
     user: IUser | null;
     setUser: (user: IUser) => void;
     isLoading: boolean;
+    logout: () => Promise<void>;
 }
 
 const UserContext = createContext<IUserContext>({
     user: null,
     setUser: () => { },
-    isLoading: true
+    isLoading: true,
+    logout: async () => { },
 });
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
@@ -22,19 +23,26 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
     React.useEffect(() => {
         getItemAsync("token")
-            .then(token => fetchSession(token as string))  // 👈 retornar la Promise
+            .then(token => fetchSession())
             .then((session) => {
                 console.log(session);
                 if (session?.user)
                     setUser(session.user as IUser);
             })
             .finally(() => {
-                setIsLoading(false);  // ahora sí corre al final de todo
+                setIsLoading(false);
             });
     }, []);
 
+    const logout = async () => {
+        const token = await getItemAsync("token");
+        await fetchSignOut(token ?? "");
+        await deleteItemAsync("token");
+        setUser(null);
+    };
+
     return (
-        <UserContext.Provider value={{ user, setUser, isLoading }}>
+        <UserContext.Provider value={{ user, setUser, isLoading, logout }}>
             {children}
         </UserContext.Provider>
     );
