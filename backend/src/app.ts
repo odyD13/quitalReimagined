@@ -27,13 +27,16 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
 
     app.decorate("auth", auth);
     app.decorate("database", {
-        users: db.collection("users"),
-        conversations: db.collection("chats"),
+        users: db.collection("user"),
+        chats: db.collection("chat"),
     });
+
     app.decorateRequest("user", null);
     app.decorateRequest("session", null);
 
-
+    app.addHook("onReady", async () => {
+        await app.database.users.createIndex({ "email": 1 }, { unique: true, sparse: true }, {});
+    })
 
     app.register(AuthRoute, { prefix: "/api/auth" });
     app.register(ChatRoute, { prefix: "/api" });

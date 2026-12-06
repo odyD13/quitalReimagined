@@ -1,10 +1,10 @@
 import type { FastifyPluginAsync } from "fastify";
 import { fromNodeHeaders } from "better-auth/node";
 
-export const AuthRoute: FastifyPluginAsync = async (fastify) => {
-    const auth = fastify.auth;
+export const AuthRoute: FastifyPluginAsync = async (app) => {
+    const auth = app.auth;
 
-    fastify.route({
+    app.route({
         method: ["GET", "POST"],
         url: "/*",
         async handler(request, reply) {
@@ -37,7 +37,7 @@ export const AuthRoute: FastifyPluginAsync = async (fastify) => {
                 const text = await response.text();
                 return reply.send(text.length > 0 ? text : null);
             } catch (error) {
-                fastify.log.error(error, "Authentication Error:");
+                app.log.error(error, "Authentication Error:");
                 return reply.status(500).send({
                     error: "Internal authentication error",
                     code: "AUTH_FAILURE",
@@ -46,7 +46,7 @@ export const AuthRoute: FastifyPluginAsync = async (fastify) => {
         },
     });
 
-    fastify.get("/session", async (request, reply) => {
+    app.get("/session", async (request, reply) => {
         const session = await auth.api.getSession({
             headers: fromNodeHeaders(request.headers)
         });

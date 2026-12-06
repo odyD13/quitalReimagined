@@ -13,7 +13,7 @@ export type MongoCollection = ReturnType<MongoDb["collection"]>;
 
 export interface AppDatabase {
     users: MongoCollection;
-    conversations: MongoCollection;
+    chats: MongoCollection;
 }
 
 declare module "fastify" {
