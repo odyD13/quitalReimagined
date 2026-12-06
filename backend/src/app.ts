@@ -39,7 +39,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
     })
 
     app.register(AuthRoute, { prefix: "/api/auth" });
-    app.register(ChatRoute, { prefix: "/api" });
+    app.register(ChatRoute, { prefix: "/api/chats" });
 
     app.get("/", (request, reply) => {
         return reply.code(200).send({ message: "hola guarra" });
