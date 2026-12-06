@@ -42,7 +42,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
     app.register(ChatRoute, { prefix: "/api/chats" });
 
     app.get("/", (request, reply) => {
-        return reply.code(200).send({ message: "hola guarra" });
+        return reply.code(200).send({ message: "Server is running" });
     });
 
     return { app };

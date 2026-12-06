@@ -7,7 +7,7 @@ export async function requireAuth(request: FastifyRequest, reply: FastifyReply) 
   });
 
   if (!session) {
-    return reply.status(401).send({ error: "No autorizado" });
+    return reply.status(401).send({ error: "Unauthorized" });
   }
 
   // Guardas el usuario y la sesión en la request para usarlos en la ruta

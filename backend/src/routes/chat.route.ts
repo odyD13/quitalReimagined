@@ -5,7 +5,7 @@ import { ObjectId } from "@fastify/mongodb";
 export const ChatRoute: FastifyPluginAsync = async (app) => {
     app.get("/", { preHandler: requireAuth }, async (request, reply) => {
         if (!request.user) {
-            return reply.code(401).send({ error: "No autorizado" });
+            return reply.code(401).send({ error: "Unauthorized" });
         }
 
         const chats = await app.database.chats.find({
@@ -17,7 +17,7 @@ export const ChatRoute: FastifyPluginAsync = async (app) => {
 
     app.get("/:chatID", { preHandler: requireAuth }, async (request, reply) => {
         if (!request.user) {
-            return reply.code(401).send({ error: "No autorizado" });
+            return reply.code(401).send({ error: "Unauthorized" });
         }
 
         const { chatID } = request.params as any;
@@ -39,7 +39,7 @@ export const ChatRoute: FastifyPluginAsync = async (app) => {
 
     app.post("/", { preHandler: requireAuth }, async (request, reply) => {
         if (!request.user) {
-            return reply.code(401).send({ error: "No autorizado" });
+            return reply.code(401).send({ error: "Unauthorized" });
         }
 
         const { email: rawEmail } = request.body as any;
@@ -76,7 +76,7 @@ export const ChatRoute: FastifyPluginAsync = async (app) => {
 
     app.delete("/:id", { preHandler: requireAuth }, async (request, reply) => {
         if (!request.user) {
-            return reply.code(401).send({ error: "No autorizado" });
+            return reply.code(401).send({ error: "Unauthorized" });
         }
 
         const { id } = request.params as any;
