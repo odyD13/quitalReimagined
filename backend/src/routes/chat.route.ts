@@ -4,41 +4,95 @@ import { ObjectId } from "@fastify/mongodb";
 
 export const ChatRoute: FastifyPluginAsync = async (app) => {
     app.get("/", { preHandler: requireAuth }, async (request, reply) => {
+        if (!request.user) {
+            return reply.code(401).send({ error: "No autorizado" });
+        }
+
         const chats = await app.database.chats.find({
-            "participants.userID": new ObjectId(request.user?.id)
+            "participants.userID": request.user.id
         }).toArray();
 
         return reply.code(200).send(chats);
     });
 
+    app.get("/:chatID", { preHandler: requireAuth }, async (request, reply) => {
+        if (!request.user) {
+            return reply.code(401).send({ error: "No autorizado" });
+        }
+
+        const { chatID } = request.params as any;
+        if (!ObjectId.isValid(chatID)) {
+            return reply.code(400).send({ error: "Invalid chat ID" });
+        }
+
+        const found = await app.database.chats.findOne({
+            _id: new ObjectId(chatID),
+            "participants.userID": request.user.id
+        });
+
+        if (!found) {
+            return reply.code(404).send({ error: "Chat not found" });
+        }
+
+        return reply.code(200).send(found);
+    });
+
     app.post("/", { preHandler: requireAuth }, async (request, reply) => {
-        const { email } = request.body as any;
-        const otherUser = await app.database.users.findOne({ "email": email });
+        if (!request.user) {
+            return reply.code(401).send({ error: "No autorizado" });
+        }
+
+        const { email: rawEmail } = request.body as any;
+        const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
+        if (!email) {
+            return reply.code(400).send({ error: "Email is required" });
+        }
+
+        const otherUser = await app.database.users.findOne({ email });
+        if (!otherUser) {
+            return reply.code(404).send({ error: "User not found" });
+        }
+
+        const otherUserID = otherUser._id.toString();
+        if (otherUserID === request.user.id) {
+            return reply.code(400).send({ error: "Cannot create a chat with yourself" });
+        }
 
         const newChat = {
             participants: [
-                { userID: new ObjectId(request.user?.id), name: request.user?.name, photo: request.user?.image },
-                { userID: otherUser?._id.toString(), name: otherUser?.name, photo: otherUser?.image }]
+                { userID: request.user.id, name: request.user.name, photo: request.user.image },
+                { userID: otherUserID, name: otherUser.name, photo: otherUser.image }
+            ]
         };
 
         const success = await app.database.chats.insertOne(newChat);
 
-        if (!success)
-            return reply.send({ error: "Can't create new chat" });
+        if (!success.acknowledged) {
+            return reply.code(500).send({ error: "Can't create new chat" });
+        }
 
-        return reply.send({message: "Chat created successfully"});
+        return reply.code(201).send({ message: "Chat created successfully", id: success.insertedId });
     });
 
-
     app.delete("/:id", { preHandler: requireAuth }, async (request, reply) => {
-        const { id }: any = request.params;
-        const userID = request.user?.id;
+        if (!request.user) {
+            return reply.code(401).send({ error: "No autorizado" });
+        }
 
-        const deleted = await app.database.chats.findOneAndDelete({ "participants.userID": new ObjectId(id) })
+        const { id } = request.params as any;
+        if (!ObjectId.isValid(id)) {
+            return reply.code(400).send({ error: "Invalid chat ID" });
+        }
 
-        if (!deleted)
-            return reply.send({error: "Can't delete chat."});
+        const deleted = await app.database.chats.findOneAndDelete({
+            _id: new ObjectId(id),
+            "participants.userID": request.user.id
+        });
 
-        return reply.send({message: "Chat deleted successfully"});
+        if (!deleted) {
+            return reply.code(404).send({ error: "Chat not found" });
+        }
+
+        return reply.code(200).send({ message: "Chat deleted successfully" });
     });
 };
