@@ -16,4 +16,9 @@ export interface IParticipant {
 export interface IChat {
     _id: string;
     participants: IParticipant[];
+    lastMessage: {
+        content: string;
+        sender: string;
+        createdAt: string;
+    }
 }

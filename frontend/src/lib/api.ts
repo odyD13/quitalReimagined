@@ -46,7 +46,23 @@ export async function fetchChats(): Promise<IChat[]> {
     return Array.isArray(chats) ? chats : [];
 }
 
-export async function createChat() {
-    
+export async function createChat(email: string) {
+    const bodyReq = { email };
+    const response = await fetch("http://10.0.2.2:8080/api/chats", {
+        method: "POST",
+        headers: {
+            'Content-Type': 'application/json',
+            'Origin': 'http://localhost:8080'
+        },
+        body: JSON.stringify(bodyReq)
+    });
 
+    const data = await response.json();
+
+    if (!response.ok) {
+        console.log("createChat error:", response.status, data);
+        return null;
+    }
+
+    return data;
 }
