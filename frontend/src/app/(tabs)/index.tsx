@@ -41,7 +41,11 @@ export default function App() {
     <View style={styles.container}>
       {/* <Text>Hola, {user?.name}!</Text> */}
       <FlatList
-        
+        contentContainerStyle={{
+          padding: 0,
+          alignItems: 'center',
+          marginTop: 20
+        }}
         data={chats}
         keyExtractor={(item) => item._id}
         renderItem={({ item }) => {
@@ -94,7 +98,6 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    marginTop: 20,
     gap: 10,
     backgroundColor: '#fff',
     alignItems: 'center',
