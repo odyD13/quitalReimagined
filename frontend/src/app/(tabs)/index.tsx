@@ -1,27 +1,52 @@
 import { StatusBar } from 'expo-status-bar';
-import { Alert, Button, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useUser } from '../../context/UserContext';
+import { useEffect, useState } from 'react';
+import { fetchChats } from '../../lib/api';
+import type { IChat } from '../../types';
+import Lucide from '@react-native-vector-icons/lucide';
+
 
 export default function App() {
-  const { user, logout } = useUser();
+  const { user } = useUser();
+  const [chats, setChats] = useState<IChat[]>([]);
 
-  const handleSignOut = async () => {
-    try {
-      await logout();
-      router.replace('/login');
-    } catch (error) {
-      Alert.alert(
-        "Sign out failed",
-        error instanceof Error ? error.message : "An unexpected error occurred."
-      );
-    }
+  const getChats = async () => {
+    const result = await fetchChats();
+    setChats(result);
   };
+
+  useEffect(() => {
+    getChats();
+  }, []);
+
+  useEffect(() => {
+    console.log("Chats:", JSON.stringify(chats, null, 2));
+  }, [chats]);
 
   return (
     <View style={styles.container}>
-      <Text>Hola, {user?.email}!</Text>
-      <Button title='Cerrar sesión' onPress={handleSignOut} />
+      {/* <Text>Hola, {user?.name}!</Text> */}
+      {/* <FlatList
+        data={chats}
+        keyExtractor={(item) => item._id}
+        renderItem={({ item }) => {
+          const otherParticipant = item.participants.find(
+            (p) => p.userID !== user?.id
+          );
+          return (
+            <View style={styles.chatItem}>
+              <Text>{otherParticipant?.name ?? "Unknown user"}</Text>
+            </View>
+          );
+        }}
+      /> */}
+
+      <View style={styles.chatItem}>
+        <Lucide size={40} name="circle-user-round"  />
+        <Text>Username</Text>
+        
+      </View>
       <StatusBar style="auto" />
     </View>
   );
@@ -33,5 +58,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  chatItem: {
+    padding: 12,
   },
 });

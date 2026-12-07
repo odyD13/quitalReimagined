@@ -25,7 +25,6 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         getItemAsync("token")
             .then(token => fetchSession())
             .then((session) => {
-                console.log(session);
                 if (session?.user)
                     setUser(session.user as IUser);
             })

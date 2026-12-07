@@ -62,7 +62,12 @@ export const ChatRoute: FastifyPluginAsync = async (app) => {
             participants: [
                 { userID: request.user.id, name: request.user.name, photo: request.user.image },
                 { userID: otherUserID, name: otherUser.name, photo: otherUser.image }
-            ]
+            ],
+            lastMessage: {
+                content: "",
+                sender: "",
+                createdAt: ""
+            }
         };
 
         const success = await app.database.chats.insertOne(newChat);

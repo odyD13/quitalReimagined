@@ -1,3 +1,5 @@
+import type { IChat } from "../types";
+
 export async function fetchSession() {
     const response = await fetch("http://10.0.2.2:8080/api/auth/session");
 
@@ -30,4 +32,21 @@ export async function fetchSignOut(token: string) {
             'Origin': 'http://localhost:8080'
         },
     });
+}
+
+export async function fetchChats(): Promise<IChat[]> {
+    const response = await fetch("http://10.0.2.2:8080/api/chats");
+
+    if (!response.ok) {
+        return [];
+    }
+
+    const chats: IChat[] = await response.json();
+
+    return Array.isArray(chats) ? chats : [];
+}
+
+export async function createChat() {
+    
+
 }
