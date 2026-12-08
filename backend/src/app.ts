@@ -2,12 +2,15 @@ import fastify, { type FastifyServerOptions } from "fastify";
 import fastifyCors from "@fastify/cors";
 import { databaseInstance, registerDatabase } from "./lib/database.ts";
 import { registerAuth } from "./lib/auth.ts";
+import { Server } from "socket.io";
 
 import { AuthRoute } from "./routes/auth.route.ts";
 import { ChatRoute } from "./routes/chat.route.ts";
+import { chatHandler } from "./handlers/chat.socket.ts";
 
 export async function buildApp(opts: FastifyServerOptions = {}) {
     const app = fastify(opts);
+    const socketio = new Server(app.server, {});
 
     app.register(fastifyCors, {
         origin: process.env.CLIENT_ORIGIN || "http://localhost:3000",
@@ -37,6 +40,12 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
     app.addHook("onReady", async () => {
         await app.database.users.createIndex({ "email": 1 }, { unique: true, sparse: true }, {});
     })
+
+    socketio.on("connection", socket => {
+        console.log("new client connected");
+        chatHandler(app, socket);
+    });
+
 
     app.register(AuthRoute, { prefix: "/api/auth" });
     app.register(ChatRoute, { prefix: "/api/chats" });
