@@ -6,6 +6,7 @@ import ChatCard from './ChatCard';
 export default function ContactsList({ user, chats }: { user: IUser, chats: IChat[] }) {
     return (
         <FlatList
+            style={{ width: '100%' }}
             contentContainerStyle={{
                 padding: 0,
                 alignItems: 'center',
