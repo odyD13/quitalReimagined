@@ -1,0 +1,26 @@
+import { View, Text, FlatList } from 'react-native'
+import React from 'react'
+import { IChat, IUser } from '../types';
+import ChatCard from './ChatCard';
+
+export default function ContactsList({ user, chats }: { user: IUser, chats: IChat[] }) {
+    return (
+        <FlatList
+            contentContainerStyle={{
+                padding: 0,
+                alignItems: 'center',
+                marginTop: 20
+            }}
+            data={chats}
+            keyExtractor={(item) => item._id}
+            renderItem={({ item }) => {
+                const otherParticipant = item.participants.find(
+                    (p) => p.userID !== user?.id
+                );
+                return (
+                    <ChatCard name={otherParticipant?.name} lastMessage={item.lastMessage.content} updatedAt={item.lastMessage.createdAt} />
+                );
+            }}
+        />
+    )
+}
