@@ -24,13 +24,12 @@ export default function MessageInput() {
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1,
         flexDirection: 'row',
         justifyContent: 'space-around',
+        alignItems: 'center',
         width: '100%',
-        position: 'absolute',
-
-        bottom: 0,
+        paddingVertical: 8,
+        backgroundColor: '#fff',
     },
     search: {
         flexDirection: 'row',
@@ -38,6 +37,7 @@ const styles = StyleSheet.create({
         gap: 10,
         fontSize: 16,
         paddingHorizontal: 12,
+        minHeight: 50,
         borderRadius: 20,
         borderWidth: 0.5,
         width: '75%',

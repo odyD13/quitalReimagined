@@ -1,9 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
 
-export default function MessageBubble({ type, content }: { type: 'you' | 'other', content: string }) {
+export default function MessageBubble({ writenBy, content }: { writenBy: 'you' | 'other', content: string }) {
     return (
-        <View style={[styles.container, type === 'you' ? styles.yourMessage : styles.othersMessage]}>
-            <Text style={{fontSize: 20, color: type === 'you' ? "white" : "black" }}>{content}</Text>
+        <View style={[styles.container, writenBy === 'you' ? styles.yourMessage : styles.othersMessage]}>
+            <Text style={{fontSize: 20, color: writenBy === 'you' ? "white" : "black" }}>{content}</Text>
         </View>
     )
 }
