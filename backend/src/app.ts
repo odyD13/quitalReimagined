@@ -13,7 +13,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
     const socketio = new Server(app.server, {});
 
     app.register(fastifyCors, {
-        origin: process.env.CLIENT_ORIGIN || "http://localhost:3000",
+        origin: "*",
         methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         allowedHeaders: [
             "Content-Type",

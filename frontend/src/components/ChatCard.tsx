@@ -3,9 +3,9 @@ import { View, Text, StyleSheet, Pressable } from 'react-native'
 import type { IParticipant } from '../types'
 import { Link } from 'expo-router'
 
-export default function ChatCard({ name = "Username", lastMessage = "Ultimo mensaje", updatedAt = "29:00" }: { name?: string, lastMessage?: string, updatedAt?: string }) {
+export default function ChatCard({ id, name = "Username", lastMessage = "Ultimo mensaje", updatedAt = "29:00" }: { id: string, name?: string, lastMessage?: string, updatedAt?: string }) {
     return (
-        <Link href="/(chat)/1234" asChild>
+        <Link href={{ pathname: "/(chat)/[room]", params: { room: id } }} asChild>
             <Pressable style={styles.chatItem} onPress={() => console.log("pal chat")}>
                 <View style={{ flexDirection: 'row', gap: 10 }}>
 

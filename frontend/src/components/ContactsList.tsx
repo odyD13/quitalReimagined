@@ -19,7 +19,7 @@ export default function ContactsList({ user, chats }: { user: IUser, chats: ICha
                     (p) => p.userID !== user?.id
                 );
                 return (
-                    <ChatCard name={otherParticipant?.name} lastMessage={item.lastMessage.content} updatedAt={item.lastMessage.createdAt} />
+                    <ChatCard id={item._id} name={otherParticipant?.name} lastMessage={item.lastMessage.content} updatedAt={item.lastMessage.createdAt} />
                 );
             }}
         />

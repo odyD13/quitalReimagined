@@ -13,12 +13,15 @@ export interface IParticipant {
     photo?: string | null;
 }
 
+export interface IMessage {
+    _id: string;
+    content: string;
+    sender: string;
+    createdAt: string;
+}
+
 export interface IChat {
     _id: string;
     participants: IParticipant[];
-    lastMessage: {
-        content: string;
-        sender: string;
-        createdAt: string;
-    }
+    lastMessage: IMessage;
 }

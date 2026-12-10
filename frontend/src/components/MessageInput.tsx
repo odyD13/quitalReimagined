@@ -1,21 +1,28 @@
-import { View, Text, TextInput, StyleSheet, Pressable } from 'react-native'
-import React, { useState } from 'react'
+import { View, TextInput, StyleSheet, Pressable } from 'react-native'
+import { useState } from 'react'
 import Lucide from '@react-native-vector-icons/lucide';
 
-export default function MessageInput() {
+export default function MessageInput({ onSend }: { onSend: (message: string) => void }) {
+    const [message, setMessage] = useState("");
+
+    const handleSend = () => {
+        if (!message.trim()) return;
+        onSend(message);
+        setMessage(""); // reinicia el estado del TextInput
+    }
 
     return (
         <View style={styles.container}>
             <TextInput
-                // onChangeText={setSearch}
-                // value={search}
+                onChangeText={setMessage}
+                value={message}
                 placeholder="Send Message..."
                 autoCapitalize="none"
                 keyboardType="default"
                 style={styles.search}
             />
 
-            <Pressable style={styles.sendButton}>
+            <Pressable style={styles.sendButton} onPress={handleSend}>
                 <Lucide name='send' size={32} />
             </Pressable>
         </View>
