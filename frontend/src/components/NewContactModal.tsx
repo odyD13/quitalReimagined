@@ -146,10 +146,9 @@ const styles = StyleSheet.create({
         backgroundColor: '#02be3d',
         padding: 10,
         borderRadius: 10,
-        borderWidth: 0.5,
         position: 'absolute',
         bottom: 20,
-        right: 30
+        right: 20
 
     }
 

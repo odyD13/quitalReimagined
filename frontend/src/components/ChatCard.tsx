@@ -6,7 +6,7 @@ import { Link } from 'expo-router'
 export default function ChatCard({ name = "Username", lastMessage = "Ultimo mensaje", updatedAt = "29:00" }: { name?: string, lastMessage?: string, updatedAt?: string }) {
     return (
         <Link href="/(chat)/1234" asChild>
-            <Pressable style={styles.chatItem}>
+            <Pressable style={styles.chatItem} onPress={() => console.log("pal chat")}>
                 <View style={{ flexDirection: 'row', gap: 10 }}>
 
                     <Lucide size={40} name="circle-user-round" />
@@ -26,7 +26,12 @@ const styles = StyleSheet.create({
     chatItem: {
         backgroundColor: '#30fcff',
         borderRadius: 10,
-        borderWidth: 0.5,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 4,
+        // Android
+        elevation: 4,
         width: '95%',
         flexDirection: 'row',
         justifyContent: 'space-between',
