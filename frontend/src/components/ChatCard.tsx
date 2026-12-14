@@ -2,8 +2,10 @@ import Lucide from '@react-native-vector-icons/lucide'
 import { View, Text, StyleSheet, Pressable } from 'react-native'
 import type { IParticipant } from '../types'
 import { Link } from 'expo-router'
+import { formatChatTimestamp } from '../utils/date'
 
-export default function ChatCard({ id, name = "Username", email, lastMessage = "Ultimo mensaje", updatedAt = "29:00" }: { id: string, name?: string, email?: string, lastMessage?: string, updatedAt?: string }) {
+
+export default function ChatCard({ id, name = "Username", email, lastMessage = "Ultimo mensaje", updatedAt = "" }: { id: string, name?: string, email?: string, lastMessage?: string, updatedAt?: string }) {
     return (
         <Link href={{ pathname: "/(chat)/[room]", params: { room: id, name, email } }} asChild>
             <Pressable style={styles.chatItem}>
@@ -16,7 +18,7 @@ export default function ChatCard({ id, name = "Username", email, lastMessage = "
                     </View>
                 </View>
 
-                <Text>{updatedAt}</Text>
+                <Text>{formatChatTimestamp(updatedAt)}</Text>
             </Pressable>
         </Link>
     )

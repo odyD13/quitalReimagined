@@ -9,6 +9,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { IMessage } from '../../types';
 import { useUser } from '../../context/UserContext';
 import { StatusBar } from 'expo-status-bar';
+import { createMessage, fetchMessages } from '../../lib/api';
 
 export default function ChatRoom() {
   const insets = useSafeAreaInsets();
@@ -25,9 +26,11 @@ export default function ChatRoom() {
 
   const onSend = (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed) return;
+    if (!trimmed || !room) return;
+
+    const tempId = Date.now().toString();
     const newMessage: IMessage = {
-      _id: Date.now().toString(),
+      _id: tempId,
       content: trimmed,
       sender: user?.name ?? '',
       createdAt: new Date().toISOString(),
@@ -35,10 +38,24 @@ export default function ChatRoom() {
 
     socketRef.current?.emit("message", newMessage);
     setMessages((prev) => [...prev, newMessage]);
+
+    createMessage(room, trimmed).then((savedMessage) => {
+      if (!savedMessage) return;
+      setMessages((prev) =>
+        prev.map((msg) => (msg._id === tempId ? savedMessage : msg))
+      );
+    });
   };
 
   useEffect(() => {
     if (!room) return;
+
+    let cancelled = false;
+    fetchMessages(room).then((existingMessages) => {
+      if (!cancelled) {
+        setMessages(existingMessages);
+      }
+    });
 
     const socket = io("http://10.0.2.2:8080", {
       transports: ["websocket"],
@@ -76,6 +93,7 @@ export default function ChatRoom() {
     });
 
     return () => {
+      cancelled = true;
       socket.disconnect();
       socketRef.current = null;
     };

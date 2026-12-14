@@ -9,6 +9,7 @@ export default function ContactsList({ user, chats }: { user: IUser, chats: ICha
             style={{ width: '100%' }}
             contentContainerStyle={{
                 padding: 0,
+                gap: 24,
                 alignItems: 'center',
                 marginTop: 20
             }}

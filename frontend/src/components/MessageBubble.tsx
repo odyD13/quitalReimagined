@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 export default function MessageBubble({ writenBy, content }: { writenBy: 'you' | 'other', content: string }) {
     return (
         <View style={[styles.container, writenBy === 'you' ? styles.yourMessage : styles.othersMessage]}>
-            <Text style={{fontSize: 24, fontWeight: "400", color: writenBy === 'you' ? "white" : "black" }}>{content}</Text>
+            <Text style={{fontSize: 28, fontWeight: "400", color: writenBy === 'you' ? "white" : "black" }}>{content}</Text>
         </View>
     )
 }
@@ -11,8 +11,8 @@ export default function MessageBubble({ writenBy, content }: { writenBy: 'you' |
 const styles = StyleSheet.create({
     container: {
         margin: 8,
-        padding: 4,
-        borderRadius: 4
+        padding: 8,
+        borderRadius: 20
     },
 
     yourMessage: {

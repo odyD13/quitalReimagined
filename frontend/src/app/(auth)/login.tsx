@@ -34,7 +34,7 @@ export default function Login() {
       <Text>Welcome Back!</Text>
       <Text>Sign In</Text>
       <TextInput placeholder="email" value={email} onChangeText={setEmail} />
-      <TextInput placeholder="password" value={passwd} onChangeText={setPasswd} />
+      <TextInput placeholder="password" value={passwd} onChangeText={setPasswd} secureTextEntry />
       <Text>Don't have an account? <Link href="/signup">Create one</Link></Text>
       <Button title="Login" onPress={handleSubmit} />
     </SafeAreaView>

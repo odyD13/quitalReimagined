@@ -6,6 +6,7 @@ import { Server } from "socket.io";
 
 import { AuthRoute } from "./routes/auth.route.ts";
 import { ChatRoute } from "./routes/chat.route.ts";
+import { MessageRoute } from "./routes/message.route.ts";
 import { chatHandler } from "./handlers/chat.socket.ts";
 
 export async function buildApp(opts: FastifyServerOptions = {}) {
@@ -36,6 +37,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
     app.decorate("database", {
         users: db.collection("user"),
         chats: db.collection("chat"),
+        messages: db.collection("message"),
     });
 
     app.decorateRequest("user", null);
@@ -43,6 +45,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
 
     app.addHook("onReady", async () => {
         await app.database.users.createIndex({ "email": 1 }, { unique: true, sparse: true }, {});
+        await app.database.messages.createIndex({ "chatID": 1, "createdAt": 1 });
     })
 
     app.addHook("preClose", (done) => {
@@ -75,6 +78,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
 
     app.register(AuthRoute, { prefix: "/api/auth" });
     app.register(ChatRoute, { prefix: "/api/chats" });
+    app.register(MessageRoute, { prefix: "/api/messages" });
 
     app.get("/", (request, reply) => {
         return reply.code(200).send({ message: "Server is running" });
