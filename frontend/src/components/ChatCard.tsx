@@ -3,10 +3,10 @@ import { View, Text, StyleSheet, Pressable } from 'react-native'
 import type { IParticipant } from '../types'
 import { Link } from 'expo-router'
 
-export default function ChatCard({ id, name = "Username", lastMessage = "Ultimo mensaje", updatedAt = "29:00" }: { id: string, name?: string, lastMessage?: string, updatedAt?: string }) {
+export default function ChatCard({ id, name = "Username", email, lastMessage = "Ultimo mensaje", updatedAt = "29:00" }: { id: string, name?: string, email?: string, lastMessage?: string, updatedAt?: string }) {
     return (
-        <Link href={{ pathname: "/(chat)/[room]", params: { room: id } }} asChild>
-            <Pressable style={styles.chatItem} onPress={() => console.log("pal chat")}>
+        <Link href={{ pathname: "/(chat)/[room]", params: { room: id, name, email } }} asChild>
+            <Pressable style={styles.chatItem}>
                 <View style={{ flexDirection: 'row', gap: 10 }}>
 
                     <Lucide size={40} name="circle-user-round" />

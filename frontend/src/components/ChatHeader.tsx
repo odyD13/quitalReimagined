@@ -3,7 +3,7 @@ import React from 'react'
 import Lucide from '@react-native-vector-icons/lucide'
 import { Link } from 'expo-router'
 
-export default function ChatHeader({ username }: { username: string }) {
+export default function ChatHeader({ username, isOnline }: { username: string, isOnline: boolean }) {
     return (
         <View style={styles.container}>
             <View style={styles.otherUser}>
@@ -15,7 +15,7 @@ export default function ChatHeader({ username }: { username: string }) {
 
                     <Text style={styles.username}>{username}</Text>
 
-                    <Text>online</Text>
+                    <Text>{isOnline ? "online" : ""}</Text>
                 </View>
             </View>
             <View>

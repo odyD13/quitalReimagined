@@ -10,6 +10,7 @@ export interface IUser {
 export interface IParticipant {
     userID: string;
     name: string;
+    email: string;
     photo?: string | null;
 }
 

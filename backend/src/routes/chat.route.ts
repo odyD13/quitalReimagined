@@ -60,8 +60,8 @@ export const ChatRoute: FastifyPluginAsync = async (app) => {
 
         const newChat = {
             participants: [
-                { userID: request.user.id, name: request.user.name, photo: request.user.image },
-                { userID: otherUserID, name: otherUser.name, photo: otherUser.image }
+                { userID: request.user.id, email: request.user.email, name: request.user.name, photo: request.user.image },
+                { userID: otherUserID, email: otherUser.email, name: otherUser.name, photo: otherUser.image }
             ],
             lastMessage: {
                 content: "",

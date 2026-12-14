@@ -12,9 +12,14 @@ import { StatusBar } from 'expo-status-bar';
 
 export default function ChatRoom() {
   const insets = useSafeAreaInsets();
-  const { room } = useLocalSearchParams<{ room: string }>();
-  const [messages, setMessages] = useState<IMessage[]>([]);
   const { user } = useUser();
+  const { room, name, email } = useLocalSearchParams<{
+    room: string;
+    name: string;
+    email: string;
+  }>();
+  const [messages, setMessages] = useState<IMessage[]>([]);
+  const [isOnline, setIsOnline] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const listRef = useRef<FlatList<IMessage>>(null);
 
@@ -37,12 +42,25 @@ export default function ChatRoom() {
 
     const socket = io("http://10.0.2.2:8080", {
       transports: ["websocket"],
+      auth: {
+        email: user?.email
+      }
     });
     socketRef.current = socket;
 
     socket.on("connect", () => {
-      console.log("Socket connected:", socket.id);
       socket.emit("chat:with", room);
+      if (email) { // esto es para detectar el estado del otro cuando YO ME CONECTO AL CHAT
+        socket.emit("user:check", email, (online: boolean) => {
+          setIsOnline(online);
+        });
+      } socket.emit("chat:with", room);
+    });
+
+    socket.on("user:status", (payload: { email: string; online: boolean }) => { //esto es un evento para cuando yo ya estaba conectado de antes y el otro se CONECTA para actualizarse el estado a online
+      if (payload.email === email) {
+        setIsOnline(payload.online);
+      }
     });
 
     socket.on("connect_error", (err) => {
@@ -65,7 +83,7 @@ export default function ChatRoom() {
 
   return (
     <View style={[styles.container, { marginTop: insets.top, marginBottom: insets.bottom }]}>
-      <ChatHeader username={"manolo"} />
+      <ChatHeader username={name} isOnline={isOnline} />
       <View style={styles.body}>
         <FlatList
           ref={listRef}

@@ -10,7 +10,11 @@ import { chatHandler } from "./handlers/chat.socket.ts";
 
 export async function buildApp(opts: FastifyServerOptions = {}) {
     const app = fastify(opts);
-    const socketio = new Server(app.server, {});
+    const socketio = new Server(app.server, {
+        connectionStateRecovery: {}
+    });
+    const connectedUsers = new Set<string>();
+
 
     app.register(fastifyCors, {
         origin: "*",
@@ -41,11 +45,33 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
         await app.database.users.createIndex({ "email": 1 }, { unique: true, sparse: true }, {});
     })
 
-    socketio.on("connection", socket => {
-        console.log("new client connected");
-        chatHandler(app, socket);
+    app.addHook("preClose", (done) => {
+        // close all active connections on this server
+        socketio.local.disconnectSockets(true);
+        done();
     });
 
+
+    socketio.on("connection", socket => {
+        console.log("new client connected");
+        const email = socket.handshake.auth.email as string;
+        if (email) {
+            connectedUsers.add(email);
+            socketio.emit("user:status", { email, online: true });
+        }
+
+        socket.on("user:check", (targetEmail: string, callback: (online: boolean) => void) => {
+            callback(connectedUsers.has(targetEmail));
+        });
+
+        chatHandler(app, socket);
+
+
+        socket.on("disconnect", () => {
+            connectedUsers.delete(email);
+            socketio.emit("user:status", { email, online: false });
+        });
+    });
 
     app.register(AuthRoute, { prefix: "/api/auth" });
     app.register(ChatRoute, { prefix: "/api/chats" });
