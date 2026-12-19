@@ -12,7 +12,8 @@ const styles = StyleSheet.create({
     container: {
         margin: 8,
         padding: 8,
-        borderRadius: 20
+        borderRadius: 20,
+        maxWidth: '60%'
     },
 
     yourMessage: {

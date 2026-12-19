@@ -23,7 +23,7 @@ export default function MessageInput({ onSend }: { onSend: (message: string) => 
             />
 
             <Pressable style={styles.sendButton} onPress={handleSend}>
-                <Lucide name='send' size={32} />
+                <Lucide name='send' size={32}  />
             </Pressable>
         </View>
     )
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         width: '100%',
         paddingVertical: 8,
-        backgroundColor: '#fff',
+        backgroundColor: '#fafafa',
     },
     search: {
         flexDirection: 'row',
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     },
 
     sendButton: {
-        borderWidth: 0.5,
+        backgroundColor: 'lightblue',
         borderRadius: 100,
         width: 60,
         height: 60,

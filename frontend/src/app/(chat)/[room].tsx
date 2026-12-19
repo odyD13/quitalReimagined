@@ -100,7 +100,7 @@ export default function ChatRoom() {
   }, [room]);
 
   return (
-    <View style={[styles.container, { marginTop: insets.top, marginBottom: insets.bottom }]}>
+    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <ChatHeader username={name} isOnline={isOnline} />
       <View style={styles.body}>
         <FlatList
@@ -138,6 +138,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     flexDirection: 'column',
+    backgroundColor: '#fafafa'
   },
 
   body: {

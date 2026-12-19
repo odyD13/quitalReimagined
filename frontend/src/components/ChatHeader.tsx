@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native'
+import { View, Text, StyleSheet, Image, Pressable } from 'react-native'
 import React from 'react'
 import Lucide from '@react-native-vector-icons/lucide'
 import { Link } from 'expo-router'
@@ -10,7 +10,9 @@ export default function ChatHeader({ username, isOnline }: { username: string, i
                 <Link href="/(tabs)" style={{ alignSelf: "center" }}>
                     <Lucide name='chevron-left' size={24} />
                 </Link>
-                <Lucide size={50} name="circle-user-round" />
+                <Image source={require('../../assets/ODLogo1:1.png')} style={{ width: 45, height: 45, borderWidth: 0.5, borderRadius: 9999 }} />
+
+                {/* <Lucide size={40} name="circle-user-round" /> */}
                 <View>
 
                     <Text style={styles.username}>{username}</Text>
@@ -33,6 +35,7 @@ export default function ChatHeader({ username, isOnline }: { username: string, i
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+        backgroundColor: '#fafafa',
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
