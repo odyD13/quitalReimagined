@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useState } from "react";
 import { fetchSession, fetchSignOut } from "../lib/api";
+import { clearAuthToken, getAuthToken } from "../lib/auth-storage";
 import { IUser } from "../types";
-import { getItemAsync, deleteItemAsync } from "expo-secure-store";
 
 interface IUserContext {
     user: IUser | null;
-    setUser: (user: IUser) => void;
+    setUser: (user: IUser | null) => void;
     isLoading: boolean;
     logout: () => Promise<void>;
 }
@@ -22,11 +22,17 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     const [isLoading, setIsLoading] = useState(true);
 
     React.useEffect(() => {
-        getItemAsync("token")
-            .then(token => fetchSession())
-            .then((session) => {
-                if (session?.user)
+        getAuthToken()
+            .then((token) => fetchSession(token))
+            .then(async (session) => {
+                if (session?.user) {
                     setUser(session.user as IUser);
+                } else {
+                    await clearAuthToken();
+                }
+            })
+            .catch((error) => {
+                console.log("Failed to restore session:", error);
             })
             .finally(() => {
                 setIsLoading(false);
@@ -34,10 +40,13 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     const logout = async () => {
-        const token = await getItemAsync("token");
-        await fetchSignOut(token ?? "");
-        await deleteItemAsync("token");
-        setUser(null);
+        const token = await getAuthToken();
+        try {
+            await fetchSignOut(token);
+        } finally {
+            await clearAuthToken();
+            setUser(null);
+        }
     };
 
     return (

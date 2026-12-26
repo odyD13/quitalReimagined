@@ -1,12 +1,36 @@
 import { io, type Socket } from "socket.io-client";
+import { SOCKET_URL } from "./config";
 
-const SOCKET_URL = "http://10.0.2.2:8080";
+export interface ChatSocketAuth {
+    email?: string;
+    token?: string | null;
+}
+
+export function createChatSocket(auth?: ChatSocketAuth): Socket {
+    return io(SOCKET_URL, {
+        transports: ["websocket"],
+        withCredentials: true,
+        auth: {
+            ...(auth?.email ? { email: auth.email } : {}),
+            ...(auth?.token ? { token: auth.token } : {}),
+        },
+    });
+}
 
 export const socket: Socket = io(SOCKET_URL, {
     autoConnect: false,
+    transports: ["websocket"],
+    withCredentials: true,
 });
 
-export function joinChatRoom(chatId: string): Socket {
+export function joinChatRoom(chatId: string, auth?: ChatSocketAuth): Socket {
+    if (auth) {
+        socket.auth = {
+            ...(auth.email ? { email: auth.email } : {}),
+            ...(auth.token ? { token: auth.token } : {}),
+        };
+    }
+
     if (!socket.connected) {
         socket.connect();
     }

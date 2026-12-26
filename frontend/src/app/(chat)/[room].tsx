@@ -3,13 +3,15 @@ import MessageInput from '../../components/MessageInput'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MessageBubble from '../../components/MessageBubble';
 import ChatHeader from '../../components/ChatHeader';
-import { io, type Socket } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
 import { useEffect, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { IMessage } from '../../types';
 import { useUser } from '../../context/UserContext';
 import { StatusBar } from 'expo-status-bar';
 import { createMessage, fetchMessages } from '../../lib/api';
+import { getAuthToken } from '../../lib/auth-storage';
+import { createChatSocket } from '../../lib/socket';
 
 export default function ChatRoom() {
   const insets = useSafeAreaInsets();
@@ -51,53 +53,58 @@ export default function ChatRoom() {
     if (!room) return;
 
     let cancelled = false;
+    let activeSocket: Socket | null = null;
+
     fetchMessages(room).then((existingMessages) => {
       if (!cancelled) {
         setMessages(existingMessages);
       }
     });
 
-    const socket = io("http://10.0.2.2:8080", {
-      transports: ["websocket"],
-      auth: {
-        email: user?.email
-      }
-    });
-    socketRef.current = socket;
+    getAuthToken().then((token) => {
+      if (cancelled) return;
 
-    socket.on("connect", () => {
-      socket.emit("chat:with", room);
-      if (email) { // esto es para detectar el estado del otro cuando YO ME CONECTO AL CHAT
-        socket.emit("user:check", email, (online: boolean) => {
-          setIsOnline(online);
-        });
-      } socket.emit("chat:with", room);
-    });
+      const socket = createChatSocket({
+        email: user?.email,
+        token,
+      });
+      activeSocket = socket;
+      socketRef.current = socket;
 
-    socket.on("user:status", (payload: { email: string; online: boolean }) => { //esto es un evento para cuando yo ya estaba conectado de antes y el otro se CONECTA para actualizarse el estado a online
-      if (payload.email === email) {
-        setIsOnline(payload.online);
-      }
-    });
+      socket.on("connect", () => {
+        socket.emit("chat:with", room);
+        if (email) { // esto es para detectar el estado del otro cuando YO ME CONECTO AL CHAT
+          socket.emit("user:check", email, (online: boolean) => {
+            setIsOnline(online);
+          });
+        }
+      });
 
-    socket.on("connect_error", (err) => {
-      console.log("Socket connect_error:", err.message);
-    });
+      socket.on("user:status", (payload: { email: string; online: boolean }) => { //esto es un evento para cuando yo ya estaba conectado de antes y el otro se CONECTA para actualizarse el estado a online
+        if (payload.email === email) {
+          setIsOnline(payload.online);
+        }
+      });
 
-    socket.on("disconnect", (reason) => {
-      console.log("Socket disconnected:", reason);
-    });
+      socket.on("connect_error", (err) => {
+        console.log("Socket connect_error:", err.message);
+      });
 
-    socket.on("message", (incoming: IMessage) => {
-      setMessages((prev) => [...prev, incoming]);
+      socket.on("disconnect", (reason) => {
+        console.log("Socket disconnected:", reason);
+      });
+
+      socket.on("message", (incoming: IMessage) => {
+        setMessages((prev) => [...prev, incoming]);
+      });
     });
 
     return () => {
       cancelled = true;
-      socket.disconnect();
+      activeSocket?.disconnect();
       socketRef.current = null;
     };
-  }, [room]);
+  }, [room, email, user?.email]);
 
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>

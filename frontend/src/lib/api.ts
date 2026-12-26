@@ -1,80 +1,130 @@
+import { Platform } from "react-native";
 import type { IChat, IMessage } from "../types";
+import { API_URL, APP_ORIGIN } from "./config";
+import { getAuthToken, setAuthToken } from "./auth-storage";
 
-export async function fetchSession() {
-    const response = await fetch("http://10.0.2.2:8080/api/auth/session");
+interface ApiFetchOptions extends RequestInit {
+    token?: string | null;
+    skipAuth?: boolean;
+}
 
-    const session = await response.json();
+async function parseJsonSafe(response: Response): Promise<any> {
+    const text = await response.text();
+    if (!text) return null;
+    try {
+        return JSON.parse(text);
+    } catch {
+        return null;
+    }
+}
 
-    return session;
+async function apiFetch(path: string, options: ApiFetchOptions = {}): Promise<Response> {
+    const { token: explicitToken, skipAuth = false, headers: rawHeaders, ...rest } = options;
+    const headers = new Headers(rawHeaders);
+
+    if (rest.body !== undefined && !headers.has("Content-Type")) {
+        headers.set("Content-Type", "application/json");
+    }
+
+    if (Platform.OS !== "web" && !headers.has("expo-origin")) {
+        headers.set("expo-origin", APP_ORIGIN);
+    }
+
+    if (!skipAuth && !headers.has("Authorization")) {
+        const token = explicitToken !== undefined ? explicitToken : await getAuthToken();
+        if (token) {
+            headers.set("Authorization", `Bearer ${token}`);
+        }
+    }
+
+    return fetch(`${API_URL}${path}`, {
+        ...rest,
+        headers,
+        credentials: "include",
+    });
+}
+
+function extractAuthToken(response: Response, data: any): string | null {
+    const headerToken = response.headers.get("set-auth-token")?.trim();
+    if (headerToken) return headerToken;
+
+    if (typeof data?.token === "string" && data.token.trim()) {
+        return data.token.trim();
+    }
+
+    return null;
+}
+
+export async function fetchSession(token?: string | null) {
+    const response = await apiFetch("/api/auth/session", { token });
+
+    if (!response.ok) {
+        return null;
+    }
+
+    return parseJsonSafe(response);
 }
 
 export async function fetchLoginEmail(email: string, password: string) {
-    const credentials = { email, password };
-
-    const response = await fetch("http://10.0.2.2:8080/api/auth/sign-in/email", {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Origin': 'http://localhost:8080'
-        },
-        body: JSON.stringify(credentials)
+    const response = await apiFetch("/api/auth/sign-in/email", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+        skipAuth: true,
     });
 
-    const data = await response.json();
+    const data = await parseJsonSafe(response);
+    const authToken = extractAuthToken(response, data);
+
+    if (response.ok && authToken) {
+        await setAuthToken(authToken);
+    }
 
     return data;
 }
 
 export async function fetchSignUpEmail(name: string, email: string, password: string) {
-    const credentials = { name, email, password };
-
-    const response = await fetch("http://10.0.2.2:8080/api/auth/sign-up/email", {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Origin': 'http://localhost:8080'
-        },
-        body: JSON.stringify(credentials)
+    const response = await apiFetch("/api/auth/sign-up/email", {
+        method: "POST",
+        body: JSON.stringify({ name, email, password }),
+        skipAuth: true,
     });
 
-    const data = await response.json();
+    const data = await parseJsonSafe(response);
+    const authToken = extractAuthToken(response, data);
+
+    if (response.ok && authToken) {
+        await setAuthToken(authToken);
+    }
 
     return data;
 }
 
-export async function fetchSignOut(token: string) {
-    await fetch("http://10.0.2.2:8080/api/auth/sign-out", {
+export async function fetchSignOut(token?: string | null) {
+    await apiFetch("/api/auth/sign-out", {
         method: "POST",
-        headers: {
-            'Origin': 'http://localhost:8080'
-        },
+        token,
     });
 }
 
 export async function fetchChats(): Promise<IChat[]> {
-    const response = await fetch("http://10.0.2.2:8080/api/chats");
+    const response = await apiFetch("/api/chats");
 
     if (!response.ok) {
         return [];
     }
 
-    const chats: IChat[] = await response.json();
+    const chats = await parseJsonSafe(response);
 
-    return Array.isArray(chats) ? chats : [];
+    return Array.isArray(chats) ? (chats as IChat[]) : [];
 }
 
 export async function createChat(email: string) {
-    const bodyReq = { email };
-    const response = await fetch("http://10.0.2.2:8080/api/chats", {
+    const response = await apiFetch("/api/chats", {
         method: "POST",
-        headers: {
-            'Content-Type': 'application/json',
-            'Origin': 'http://localhost:8080'
-        },
-        body: JSON.stringify(bodyReq)
+        body: JSON.stringify({ email }),
     });
 
-    const data = await response.json();
+    const data = await parseJsonSafe(response);
 
     if (!response.ok) {
         console.log("createChat error:", response.status, data);
@@ -85,28 +135,24 @@ export async function createChat(email: string) {
 }
 
 export async function fetchMessages(chatID: string): Promise<IMessage[]> {
-    const response = await fetch(`http://10.0.2.2:8080/api/messages/${chatID}`);
+    const response = await apiFetch(`/api/messages/${chatID}`);
 
     if (!response.ok) {
         return [];
     }
 
-    const messages: IMessage[] = await response.json();
+    const messages = await parseJsonSafe(response);
 
-    return Array.isArray(messages) ? messages : [];
+    return Array.isArray(messages) ? (messages as IMessage[]) : [];
 }
 
 export async function createMessage(chatID: string, content: string): Promise<IMessage | null> {
-    const response = await fetch(`http://10.0.2.2:8080/api/messages/${chatID}`, {
+    const response = await apiFetch(`/api/messages/${chatID}`, {
         method: "POST",
-        headers: {
-            'Content-Type': 'application/json',
-            'Origin': 'http://localhost:8080'
-        },
-        body: JSON.stringify({ content })
+        body: JSON.stringify({ content }),
     });
 
-    const data = await response.json();
+    const data = await parseJsonSafe(response);
 
     if (!response.ok) {
         console.log("createMessage error:", response.status, data);
