@@ -46,7 +46,7 @@ function buildOriginChecker() {
 }
 
 export async function buildApp(opts: FastifyServerOptions = {}) {
-    const app = fastify({ trustProxy: true, ...opts });
+    const app = fastify({ logger: true, trustProxy: true, ...opts });
     const isOriginAllowed = buildOriginChecker();
     const corsOriginHandler = (
         origin: string | undefined,
@@ -163,6 +163,10 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
     app.register(AuthRoute, { prefix: "/api/auth" });
     app.register(ChatRoute, { prefix: "/api/chats" });
     app.register(MessageRoute, { prefix: "/api/messages" });
+
+    app.get("/health", async (_request, reply) => {
+        return reply.code(200).send({ status: "ok" });
+    });
 
     app.get("/", (request, reply) => {
         return reply.code(200).send({ message: "Server is running" });

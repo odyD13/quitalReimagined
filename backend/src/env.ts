@@ -34,14 +34,17 @@ if (!mongoURL || !databaseName) {
 }
 
 const betterAuthSecret = process.env.BETTER_AUTH_SECRET?.trim() || undefined;
-const betterAuthUrl = process.env.BETTER_AUTH_URL?.trim().replace(/\/+$/, "") || undefined;
+const betterAuthUrl =
+    process.env.BETTER_AUTH_URL?.trim().replace(/\/+$/, "") ||
+    process.env.RENDER_EXTERNAL_URL?.trim().replace(/\/+$/, "") ||
+    undefined;
 
 if (isProduction) {
     if (!betterAuthSecret) {
         throw new Error("BETTER_AUTH_SECRET must be set in production");
     }
     if (!betterAuthUrl) {
-        throw new Error("BETTER_AUTH_URL must be set in production");
+        throw new Error("BETTER_AUTH_URL (or RENDER_EXTERNAL_URL) must be set in production");
     }
 }
 
