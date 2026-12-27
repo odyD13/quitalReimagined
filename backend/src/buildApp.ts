@@ -170,6 +170,4 @@ export async function configureApp(app: FastifyInstance) {
     app.get("/", (request, reply) => {
         return reply.code(200).send({ message: "Server is running" });
     });
-
-    return app;
 }
