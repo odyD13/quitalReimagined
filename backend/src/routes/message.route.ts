@@ -61,6 +61,9 @@ export const MessageRoute: FastifyPluginAsync = async (app) => {
         if (!content) {
             return reply.code(400).send({ error: "Message content is required" });
         }
+        if (content.length > 4000) {
+            return reply.code(400).send({ error: "Message content is too long" });
+        }
 
         const newMessage = {
             chatID,

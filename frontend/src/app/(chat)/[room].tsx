@@ -64,10 +64,7 @@ export default function ChatRoom() {
     getAuthToken().then((token) => {
       if (cancelled) return;
 
-      const socket = createChatSocket({
-        email: user?.email,
-        token,
-      });
+      const socket = createChatSocket({ token });
       activeSocket = socket;
       socketRef.current = socket;
 

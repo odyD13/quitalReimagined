@@ -21,7 +21,7 @@ export default function Signup() {
       }
 
       setUser(result.user as IUser);
-      router.navigate("/(tabs)");
+      router.replace("/(tabs)");
     } catch (error) {
       Alert.alert(
         "Sign up failed",

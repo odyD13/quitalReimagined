@@ -116,43 +116,98 @@ export async function configureApp(app: FastifyInstance) {
             }
 
             const session = await app.auth.api.getSession({ headers });
-            if (session) {
-                socket.data.userId = session.user.id;
-                socket.data.email = session.user.email;
+            if (!session) {
+                return next(new Error("Unauthorized"));
             }
+
+            socket.data.userId = session.user.id;
+            socket.data.email = session.user.email;
+            socket.data.name = session.user.name;
+            return next();
         } catch (error) {
             app.log.warn(error, "Failed to resolve Socket.IO session");
+            return next(new Error("Unauthorized"));
         }
-        next();
     });
 
-    socketio.on("connection", (socket) => {
-        const email =
-            (typeof socket.data.email === "string" ? socket.data.email : undefined) ??
-            (typeof socket.handshake.auth?.email === "string"
-                ? socket.handshake.auth.email
-                : undefined);
+    const getContactUserIds = async (userId: string): Promise<string[]> => {
+        const chats = await app.database.chats
+            .find({ "participants.userID": userId }, { projection: { participants: 1 } })
+            .toArray();
 
-        if (email) {
-            const count = connectedUsers.get(email) ?? 0;
-            connectedUsers.set(email, count + 1);
-            if (count === 0) {
-                socketio.emit("user:status", { email, online: true });
+        const contactIds = new Set<string>();
+        for (const chat of chats) {
+            const participants = Array.isArray(chat.participants) ? chat.participants : [];
+            for (const participant of participants) {
+                if (typeof participant?.userID === "string" && participant.userID !== userId) {
+                    contactIds.add(participant.userID);
+                }
             }
         }
+        return Array.from(contactIds);
+    };
 
-        socket.on("user:check", (targetEmail: string, callback: (online: boolean) => void) => {
-            callback((connectedUsers.get(targetEmail) ?? 0) > 0);
+    const emitStatusToContacts = async (userId: string, email: string, online: boolean) => {
+        try {
+            const contactIds = await getContactUserIds(userId);
+            for (const contactId of contactIds) {
+                socketio.to(`user:${contactId}`).emit("user:status", { email, online });
+            }
+        } catch (error) {
+            app.log.warn(error, "Failed to emit user status to contacts");
+        }
+    };
+
+    socketio.on("connection", (socket) => {
+        const userId = socket.data.userId as string | undefined;
+        const email = socket.data.email as string | undefined;
+
+        if (!userId || !email) {
+            socket.disconnect();
+            return;
+        }
+
+        socket.join(`user:${userId}`);
+
+        const count = connectedUsers.get(email) ?? 0;
+        connectedUsers.set(email, count + 1);
+        if (count === 0) {
+            void emitStatusToContacts(userId, email, true);
+        }
+
+        socket.on("user:check", async (targetEmail: unknown, callback?: (online: boolean) => void) => {
+            if (typeof callback !== "function") return;
+            if (typeof targetEmail !== "string" || !targetEmail.trim()) {
+                callback(false);
+                return;
+            }
+
+            const normalizedEmail = targetEmail.trim();
+            const sharedChat = await app.database.chats.findOne(
+                {
+                    $and: [
+                        { "participants.userID": userId },
+                        { "participants.email": normalizedEmail },
+                    ],
+                },
+                { projection: { _id: 1 } }
+            );
+
+            if (!sharedChat) {
+                callback(false);
+                return;
+            }
+
+            callback((connectedUsers.get(normalizedEmail) ?? 0) > 0);
         });
 
         chatHandler(app, socket);
 
         socket.on("disconnect", () => {
-            if (!email) return;
             const nextCount = (connectedUsers.get(email) ?? 1) - 1;
             if (nextCount <= 0) {
                 connectedUsers.delete(email);
-                socketio.emit("user:status", { email, online: false });
+                void emitStatusToContacts(userId, email, false);
             } else {
                 connectedUsers.set(email, nextCount);
             }

@@ -15,12 +15,12 @@ export default function Login() {
     try {
       const result = await fetchLoginEmail(email, passwd);
       if (!result?.user) {
-        Alert.alert("Sign in failed", "The server did not return a user.");
+        Alert.alert("Sign in failed", result?.message ?? "The server did not return a user.");
         return;
       }
 
       setUser(result.user as IUser);
-      router.navigate("/(tabs)");
+      router.replace("/(tabs)");
     } catch (error) {
       Alert.alert(
         "Sign in failed",
@@ -33,7 +33,7 @@ export default function Login() {
     <SafeAreaView style={styles.body}>
       <Text>Welcome Back!</Text>
       <Text>Sign In</Text>
-      <TextInput placeholder="email" value={email} onChangeText={setEmail} />
+      <TextInput placeholder="email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
       <TextInput placeholder="password" value={passwd} onChangeText={setPasswd} secureTextEntry />
       <Text>Don't have an account? <Link href="/signup">Create one</Link></Text>
       <Button title="Login" onPress={handleSubmit} />
