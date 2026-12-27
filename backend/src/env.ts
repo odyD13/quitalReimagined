@@ -16,8 +16,6 @@ if (!Number.isInteger(port) || port <= 0 || port > 65535) {
     throw new Error(`Invalid PORT value: "${rawPort}". Expected an integer between 1 and 65535.`);
 }
 
-const host = process.env.HOST?.trim() || "0.0.0.0";
-
 const clientOrigin = process.env.CLIENT_ORIGIN?.trim() || undefined;
 const clientOrigins = (clientOrigin ?? "")
     .split(",")
@@ -34,17 +32,20 @@ if (!mongoURL || !databaseName) {
 }
 
 const betterAuthSecret = process.env.BETTER_AUTH_SECRET?.trim() || undefined;
+const vercelUrl =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+    process.env.VERCEL_URL?.trim() ||
+    undefined;
 const betterAuthUrl =
     process.env.BETTER_AUTH_URL?.trim().replace(/\/+$/, "") ||
-    process.env.RENDER_EXTERNAL_URL?.trim().replace(/\/+$/, "") ||
-    undefined;
+    (vercelUrl ? `https://${vercelUrl.replace(/^https?:\/\//, "").replace(/\/+$/, "")}` : undefined);
 
 if (isProduction) {
     if (!betterAuthSecret) {
         throw new Error("BETTER_AUTH_SECRET must be set in production");
     }
     if (!betterAuthUrl) {
-        throw new Error("BETTER_AUTH_URL (or RENDER_EXTERNAL_URL) must be set in production");
+        throw new Error("BETTER_AUTH_URL (or VERCEL_URL) must be set in production");
     }
 }
 
@@ -67,7 +68,6 @@ export const envars = {
     NODE_ENV: nodeEnv,
     IS_PRODUCTION: isProduction,
     PORT: port,
-    HOST: host,
     CLIENT_ORIGIN: clientOrigin,
     CLIENT_ORIGINS: clientOrigins,
     MONGO_DBNAME: databaseName,
