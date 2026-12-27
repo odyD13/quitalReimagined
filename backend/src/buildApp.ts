@@ -1,4 +1,4 @@
-import fastify, { type FastifyServerOptions } from "fastify";
+import type { FastifyInstance } from "fastify";
 import fastifyCors from "@fastify/cors";
 import { fromNodeHeaders } from "better-auth/node";
 import { databaseInstance, registerDatabase } from "./lib/database.ts";
@@ -45,8 +45,7 @@ function buildOriginChecker() {
     };
 }
 
-export async function buildApp(opts: FastifyServerOptions = {}) {
-    const app = fastify({ logger: true, trustProxy: true, ...opts });
+export async function configureApp(app: FastifyInstance) {
     const isOriginAllowed = buildOriginChecker();
     const corsOriginHandler = (
         origin: string | undefined,
@@ -172,5 +171,5 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
         return reply.code(200).send({ message: "Server is running" });
     });
 
-    return { app };
+    return app;
 }

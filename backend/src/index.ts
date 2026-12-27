@@ -1,7 +1,10 @@
+import fastify from "fastify";
 import { envars } from "./env.ts";
-import { buildApp } from "./buildApp.ts";
+import { configureApp } from "./buildApp.ts";
 
-const { app } = await buildApp();
+const app = fastify({ logger: true, trustProxy: true });
+
+await configureApp(app);
 
 try {
   const address = await app.listen({ port: envars.PORT });
